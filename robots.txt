@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://abdalhady-pulse-analysis.vercel.app/sitemap.xml
