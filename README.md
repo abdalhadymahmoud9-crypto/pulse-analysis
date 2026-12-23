@@ -30,3 +30,11 @@ Built with AI assistance.
 ## التشغيل
 
 موقع ثابت: افتح `index.html` من أى سيرفر ملفات. مفيش build.
+
+## النشر
+
+Vercel بيبني المشروع تلقائيًا من فرع `main`. لو النشر التلقائي واقف، فيه Deploy Hook على فرع main بيطلّع نشر فورى بأمر واحد من الـterminal:
+
+```
+curl -X POST "<deploy-hook-url>"
+```
