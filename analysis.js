@@ -15,14 +15,14 @@ export function parseCsv(text) {
   for (i += 1; i < lines.length; i++) {
     const raw = lines[i];
     if (!raw.trim()) continue;
-    if (rows.length >= LIMITS.maxRows) { errors.push(`Stopped at ${LIMITS.maxRows} rows (limit).`); break; }
+    if (rows.length >= LIMITS.maxRows) { errors.push(`وقفنا عند ${LIMITS.maxRows} سطر (الحد الأقصى).`); break; }
     const p = raw.split(",");
     const t = Number(p[0]), b = Number(p[1]);
     if (p.length !== 2 || p[0].trim() === "" || p[1].trim() === "" || !Number.isFinite(t) || !Number.isFinite(b)) {
-      errors.push(`Line ${i + 1}: expected two numbers, got "${raw.slice(0, 30)}".`); continue;
+      errors.push(`سطر ${i + 1}: متوقع رقمين، لقينا "${raw.slice(0, 30)}".`); continue;
     }
-    if (t < 0) { errors.push(`Line ${i + 1}: time_s is negative.`); continue; }
-    if (rows.length && t <= rows[rows.length - 1].t) { errors.push(`Line ${i + 1}: time_s must increase.`); continue; }
+    if (t < 0) { errors.push(`سطر ${i + 1}: الوقت بالسالب.`); continue; }
+    if (rows.length && t <= rows[rows.length - 1].t) { errors.push(`سطر ${i + 1}: الوقت لازم يزيد.`); continue; }
     rows.push({ t, bpm: b });
   }
   return { rows, errors };
@@ -63,7 +63,7 @@ export function zoneSeconds(rows, bpm, maxHr) {
 
 // Plain facts about the file. No resting, HRV or recovery scores: a CSV of bpm cannot support those.
 export function analyze(rows, maxHr = 190) {
-  if (rows.length < 2) throw new Error("Need at least 2 valid rows.");
+  if (rows.length < 2) throw new Error("محتاج قراءتين صحيحتين على الأقل.");
   const raw = rows.map((r) => r.bpm);
   const { clean: c1, removed, idx } = removeArtifacts(raw);
   const clean = smooth(c1);
