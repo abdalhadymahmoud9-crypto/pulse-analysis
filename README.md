@@ -25,3 +25,8 @@ Optional Google sign-in (Firebase, free plan). Only the numeric summary is saved
 
 ## Credits
 Built with AI assistance.
+
+
+## التشغيل
+
+موقع ثابت: افتح `index.html` من أى سيرفر ملفات. مفيش build.
