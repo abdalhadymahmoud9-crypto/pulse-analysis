@@ -180,3 +180,5 @@ document.addEventListener("drop", async (e) => {
   const t = await f.text(); $("paste").value = ""; run(t, f.name);
 });
 initAuth().catch(() => { $("login").hidden = true; });
+
+// build trigger test: 17:27
