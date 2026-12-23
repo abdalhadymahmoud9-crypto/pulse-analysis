@@ -61,6 +61,38 @@ export function zoneSeconds(rows, bpm, maxHr) {
   return out;
 }
 
+// Extra facts derived only from bpm against time. No resting rate, HRV or recovery scores.
+export function extras(rows, clean, maxHr, maxBpm) {
+  const n = clean.length, gaps = rows.slice(1).map((r, i) => r.t - rows[i].t);
+  const med = gaps.length ? median(gaps) : 1;
+  const avg = mean(clean);
+  const sd = Math.sqrt(clean.reduce((s, v) => s + (v - avg) ** 2, 0) / n);
+  const first = rows[0].t, last = rows[n - 1].t, dur = last - first;
+  const hi = maxHr * 0.85;
+  // contiguous runs at or above 85% of max HR, counted in real seconds
+  let efforts = 0, best = 0, run = 0;
+  clean.forEach((v, i) => {
+    const dt = i < n - 1 ? gaps[i] : med;
+    if (v >= hi) { run += dt; } else { if (run >= 10) efforts++; best = Math.max(best, run); run = 0; }
+  });
+  if (run >= 10) efforts++;
+  best = Math.max(best, run);
+  let warmupS = null;
+  for (let i = 0; i < n; i++) if (clean[i] >= maxHr * 0.6) { warmupS = rows[i].t - first; break; }
+  let pi = 0; clean.forEach((v, i) => { if (v > clean[pi]) pi = i; });
+  const at = (sec) => { const k = rows.findIndex((r) => r.t >= rows[pi].t + sec); return k === -1 ? null : Math.round(maxBpm - clean[k]); };
+  const zs = zoneSeconds(rows, clean, maxHr);
+  const total = Object.values(zs).reduce((x, y) => x + y, 0) || 1;
+  const zoneShare = Object.fromEntries(Object.entries(zs).map(([k, v]) => [k, (v / total) * 100]));
+  return {
+    sd, avg, dur, first, last,
+    peakPct: Math.round((maxBpm / maxHr) * 100),
+    warmupS, efforts, longestHighS: Math.round(best),
+    recovery60: at(60), recovery120: at(120),
+    zoneShare, timeHighS: Math.round(zs["90%+"] + zs["80-90%"]),
+  };
+}
+
 // Plain facts about the file. No resting, HRV or recovery scores: a CSV of bpm cannot support those.
 export function analyze(rows, maxHr = 190) {
   if (rows.length < 2) throw new Error("محتاج قراءتين صحيحتين على الأقل.");
